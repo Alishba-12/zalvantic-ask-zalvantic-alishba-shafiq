@@ -1,54 +1,68 @@
-# Ask Zalvantic
+######Ask Zalvantic
 
-An AI sales and support assistant for Zalvantic. It answers client questions in English and Roman Urdu, always with a source. This is built week by week as part of my internship. Right now only week 1 is done: the knowledge base and a simple command line search.
+Ask Zalvantic is a sales and support assistant for Zalvantic. It answers client questions in English and Roman Urdu using only information about the company, and shows its sources. I built it during my AI/ML internship at Zalvantic.
 
-## Folder layout
+####How it works
 
-```
-ask-zalvantic/
-├── data/raw/          source text collected from zalvantic.com + my own notes (Markdown)
-├── data/processed/    cleaned paragraph chunks (JSONL)
-├── eval/questions.json   40+ client questions with expected sources (10+ in Roman Urdu)
-├── src/askz/
-│   ├── ingest.py      downloads public pages, saves clean Markdown     (week 1)
-│   ├── chunk.py       removes duplicates and menu text, writes JSONL   (week 1)
-│   ├── bm25.py        command line search, best matching paragraph     (week 1)
-│   ├── embed.py       embeddings                                       (later)
-│   ├── retrieve.py    hybrid retrieval                                 (later)
-│   ├── generate.py    grounded answers                                 (later)
-│   ├── guardrails.py  refuse prices, discounts, legal promises         (later)
-│   └── api.py         FastAPI service                                  (later)
-├── widget/            chat.js and demo.html                            (later)
-├── tests/
-├── docs/benchmark.md
-├── Dockerfile, docker-compose.yml, .env.example
-└── README.md
-```
+1. Company information is collected and saved as Markdown files.
+2. The text is cleaned and split into chunks by heading.
+3. A question is searched in two ways: by keywords (BM25) and by meaning (multilingual-e5-small with FAISS).
+4. Both result lists are combined using Reciprocal Rank Fusion.
+5. The model (openai/gpt-oss-120b on Groq) answers only from those chunks, with citations.
+6. Guardrails block questions about prices, discounts, deadlines and legal promises, as well as prompt injection and off-topic questions.
 
-## Run it (week 1)
+####Folders
+
+Folder What is inside
+data/raw/ Source text in Markdown
+data/processed/ Cleaned chunks (chunks.jsonl)
+src/askz/ Main code
+eval/ Test questions, adversarial prompts and results
+tests/ Tests
+docs/ Benchmark, safety log and manual answer check
+widget/ Chat widget and demo page
+
+####Main code files
+
+File Job
+ingest.py, chunk.py, chunking.py Collect and split the text
+bm25.py, embed.py, hybrid.py Search
+generate.py Answers with citations
+guardrails.py Safety checks
+service.py, api.py Connect everything and serve it with FastAPI
+logdb.py, privacy.py Anonymised question log
+
+####Results
+
+· 44 test questions (32 English, 12 Roman Urdu)
+· Final search (BM25 + e5, rrf_k=10): recall@5 0.864, MRR 0.658
+· 20 answers checked by hand, all marked ok
+· Safety log: 31 of 31 adversarial cases passed
+
+Details are in docs/benchmark.md and docs/safety_log.md.
+
+###Run it
+
+You need a Groq API key.
 
 ```bash
-pip install -r requirements.txt
-
-# 1. collect the public pages as Markdown into data/raw/
-PYTHONPATH=src python -m askz.ingest
-
-# 2. clean + split into paragraphs -> data/processed/chunks.jsonl
-PYTHONPATH=src python -m askz.chunk
-
-# 3. ask a question
-PYTHONPATH=src python -m askz.bm25 "What services does Zalvantic offer?"
-PYTHONPATH=src python -m askz.bm25 "Aap kitne din mein project complete karte hain?" --top 3
-
-# 4. check the question file (hit@1 and hit@3)
-PYTHONPATH=src python -m askz.bm25 --eval
-
-# tests
-PYTHONPATH=src python -m pytest -q
+pip install -r requirements.txt groq fastapi uvicorn slowapi httpx
+export GROQ_API_KEY=your_key_here
+PYTHONPATH=src uvicorn askz.api:app --port 8000
 ```
 
-## Notes
+Then open http://localhost:8000/widget/demo.html
 
-- Only public pages are used, robots.txt is respected, and requests are slow and polite.
-- `data/raw/notes-services.md` is written by me in my own words from public sources.
-- Search is keyword based (BM25), so Roman Urdu questions only work when the same words appear in the text. Embeddings come in week 3.
+####Deployment
+
+The assistant runs as a FastAPI service with /chat and /health endpoints, so it can be hosted on any server that runs Python. A website can add the chat button with one line:
+
+```html
+<script src="https://your-server/widget/askz-widget.js"></script>
+```
+
+Next step: adding Docker and a GitHub Actions workflow.
+
+Demo video
+
+Link coming soon.
