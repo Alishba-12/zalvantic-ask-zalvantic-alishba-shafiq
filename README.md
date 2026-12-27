@@ -1,8 +1,8 @@
-######Ask Zalvantic
+###### Ask Zalvantic
 
 Ask Zalvantic is a sales and support assistant for Zalvantic. It answers client questions in English and Roman Urdu using only information about the company, and shows its sources. I built it during my AI/ML internship at Zalvantic.
 
-####How it works
+#### How it works
 
 1. Company information is collected and saved as Markdown files.
 2. The text is cleaned and split into chunks by heading.
@@ -11,7 +11,7 @@ Ask Zalvantic is a sales and support assistant for Zalvantic. It answers client 
 5. The model (openai/gpt-oss-120b on Groq) answers only from those chunks, with citations.
 6. Guardrails block questions about prices, discounts, deadlines and legal promises, as well as prompt injection and off-topic questions.
 
-####Folders
+#### Folders
 
 Folder What is inside
 data/raw/ Source text in Markdown
@@ -22,7 +22,7 @@ tests/ Tests
 docs/ Benchmark, safety log and manual answer check
 widget/ Chat widget and demo page
 
-####Main code files
+#### Main code files
 
 File Job
 ingest.py, chunk.py, chunking.py Collect and split the text
@@ -32,7 +32,7 @@ guardrails.py Safety checks
 service.py, api.py Connect everything and serve it with FastAPI
 logdb.py, privacy.py Anonymised question log
 
-####Results
+#### Results
 
 · 44 test questions (32 English, 12 Roman Urdu)
 · Final search (BM25 + e5, rrf_k=10): recall@5 0.864, MRR 0.658
@@ -41,7 +41,7 @@ logdb.py, privacy.py Anonymised question log
 
 Details are in docs/benchmark.md and docs/safety_log.md.
 
-###Run it
+### Run it
 
 You need a Groq API key.
 
@@ -53,7 +53,7 @@ PYTHONPATH=src uvicorn askz.api:app --port 8000
 
 Then open http://localhost:8000/widget/demo.html
 
-####Deployment
+#### Deployment
 
 The assistant runs as a FastAPI service with /chat and /health endpoints, so it can be hosted on any server that runs Python. A website can add the chat button with one line:
 
