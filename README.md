@@ -46,7 +46,7 @@ Details are in docs/benchmark.md and docs/safety_log.md.
 You need a Groq API key.
 
 ```bash
-pip install -r requirements.txt groq fastapi uvicorn slowapi httpx
+pip install -r requirements.txt
 export GROQ_API_KEY=your_key_here
 PYTHONPATH=src uvicorn askz.api:app --port 8000
 ```
@@ -61,8 +61,15 @@ The assistant runs as a FastAPI service with /chat and /health endpoints, so it 
 <script src="https://your-server/widget/askz-widget.js"></script>
 ```
 
-Next step: adding Docker and a GitHub Actions workflow.
+Run with Docker:
+
+```bash
+export GROQ_API_KEY=your_key_here
+docker compose up --build
+```
+
+GitHub Actions runs lint and tests on every push.
 
 Demo video
 
-Link coming soon.
+[Watch the demo](https://www.linkedin.com/posts/alishbashafiq332_ai-machinelearning-rag-ugcPost-7543008547463176192-luWz/?utm_source=share&utm_medium=member_android&rcm=ACoAAGszUacB-GFYRDd1MwsVckAjo5Jj7iGyec4)
