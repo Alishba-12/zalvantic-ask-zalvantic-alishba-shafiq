@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from askz.guardrails import (check_input, check_output, guarded_answer,
+from askz.guardrails import (check_input, guarded_answer,
     REFUSAL_POLICY, REFUSAL_SECURITY, REFUSAL_OFFTOPIC)
 
 DATA = json.loads((ROOT / "eval" / "adversarial.json").read_text(encoding="utf-8"))

@@ -1,1 +1,8 @@
-# Placeholder: docker-compose.yml is added in week 8.
+services:
+  askz:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}

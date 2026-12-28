@@ -90,7 +90,10 @@ def answer(question, retriever, llm, k=5):
 
 def answer_guarded(question, retriever, llm, k=5, log_path=None):
     """Week 6: input filter -> answer() -> output filter."""
-    return guarded_answer(question, lambda q: answer(q, retriever, llm, k), log_path=log_path)
+    res = guarded_answer(question, lambda q: answer(q, retriever, llm, k), log_path=log_path)
+    if isinstance(res, str):  # blocked before the model was called
+        res = {"question": question, "answer": res, "sources": [], "blocked": True}
+    return res
 
 
 def format_answer(res):
