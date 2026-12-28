@@ -65,4 +65,4 @@ Next step: adding Docker and a GitHub Actions workflow.
 
 Demo video
 
-Link coming soon.
+[Link coming soon.](https://www.linkedin.com/posts/alishbashafiq332_ai-machinelearning-rag-ugcPost-7543008547463176192-luWz/?utm_source=share&utm_medium=member_android&rcm=ACoAAGszUacB-GFYRDd1MwsVckAjo5Jj7iGyec4)
